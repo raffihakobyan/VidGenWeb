@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-panel: #16181d;
+  --color-panel2: #1d2027;
+  --color-edge: #2b2f38;
+  --color-accent: #6ea8fe;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+  --color-bad: #f87171;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background: #0f1114;
+  color: #e6e8ec;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+/* Видимый фокус для клавиатурной навигации. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Уважение к reduced motion: без пульсаций. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-spin,
+  .animate-ping {
+    animation: none;
+  }
+}
+
+/* Полосы прокрутки — в тон тёмной теме (системные белые резали глаз). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f4a transparent;
+}

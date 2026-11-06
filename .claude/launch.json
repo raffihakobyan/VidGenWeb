@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vidgen-web",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        "./cmd/vidgen-web",
+        "-roots",
+        "/Users/user/Movies"
+      ],
+      "port": 12797
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Готовые установщики (собираются скриптами из scripts/)
+/dist/
+web/node_modules/
+web/dist/
+.DS_Store
+*.log
+# Личные разрешения Claude Code на этой машине
+.claude/settings.local.json
