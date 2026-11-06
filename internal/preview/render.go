@@ -68,8 +68,8 @@ func RenderMP4(ctx context.Context, ffmpegPath string, doc *projects.Document, s
 		args = append(args, in.Args...)
 		args = append(args, "-i", in.File)
 	}
-	args = append(args, "-filter_complex_script", script,
-		"-map", "["+g.VOut+"]")
+	args = append(args, media.FilterScriptArgs(ffmpegPath, script)...)
+	args = append(args, "-map", "["+g.VOut+"]")
 	if g.AOut != "" {
 		args = append(args, "-map", "["+g.AOut+"]")
 	}
@@ -116,8 +116,8 @@ func RenderFrame(ctx context.Context, ffmpegPath string, doc *projects.Document,
 		args = append(args, "-i", in.File)
 	}
 	out := filepath.Join(tmpDir, "frame.jpg")
-	args = append(args, "-filter_complex_script", script,
-		"-map", "["+g.VOut+"]", "-frames:v", "1", "-q:v", "4", out)
+	args = append(args, media.FilterScriptArgs(ffmpegPath, script)...)
+	args = append(args, "-map", "["+g.VOut+"]", "-frames:v", "1", "-q:v", "4", out)
 	if err := media.RunFFmpeg(ctx, ffmpegPath, tmpDir, args, 0, nil); err != nil {
 		return nil, g.Warnings, fmt.Errorf("кадр: %w", err)
 	}

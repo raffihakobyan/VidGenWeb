@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -115,4 +116,57 @@ func readProgressMS(path string) (int64, bool) {
 		}
 	}
 	return last, found
+}
+
+// FilterScriptArgs — аргументы «граф фильтров из файла». ffmpeg 7 ввёл
+// `-/filter_complex файл`, а 9 убрал прежний `-filter_complex_script`: на
+// ffmpeg 9 весь рендер падал с «Unrecognized option». Старый ключ остаётся
+// только для ffmpeg до 7.
+func FilterScriptArgs(ffmpegPath, script string) []string {
+	if ffmpegMajor(ffmpegPath) < 7 {
+		return []string{"-filter_complex_script", script}
+	}
+	return []string{"-/filter_complex", script}
+}
+
+var ffmpegMajors sync.Map // путь → старшая версия (99 — не разобрать: сборка из git, считаем новой)
+
+// ffmpegMajor — старшая версия ffmpeg («ffmpeg version 9.0.2 …», «n7.1»).
+func ffmpegMajor(ffmpegPath string) int {
+	if ffmpegPath == "" {
+		ffmpegPath = "ffmpeg"
+	}
+	if v, ok := ffmpegMajors.Load(ffmpegPath); ok {
+		return v.(int)
+	}
+	major := 99
+	if out, err := exec.Command(ffmpegPath, "-hide_banner", "-version").Output(); err == nil {
+		major = parseFFmpegMajor(string(out))
+	}
+	ffmpegMajors.Store(ffmpegPath, major)
+	return major
+}
+
+func parseFFmpegMajor(out string) int {
+	f := strings.Fields(out)
+	for i := 0; i+1 < len(f); i++ {
+		if f[i] != "version" {
+			continue
+		}
+		v := strings.TrimPrefix(f[i+1], "n")
+		n := 0
+		digits := 0
+		for _, r := range v {
+			if r < '0' || r > '9' {
+				break
+			}
+			n = n*10 + int(r-'0')
+			digits++
+		}
+		if digits > 0 {
+			return n
+		}
+		break
+	}
+	return 99
 }

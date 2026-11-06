@@ -95,7 +95,7 @@ func Export(ctx context.Context, req *Request, progress func(float64)) ([]string
 		args = append(args, in.Args...)
 		args = append(args, "-i", in.File)
 	}
-	args = append(args, "-filter_complex_script", script)
+	args = append(args, media.FilterScriptArgs(req.FFmpeg, script)...)
 	if g.VOut != "" {
 		args = append(args, "-map", "["+g.VOut+"]")
 	}
@@ -197,8 +197,8 @@ func measure(ctx context.Context, req *Request) (preview.Measured, []string, err
 		args = append(args, in.Args...)
 		args = append(args, "-i", in.File)
 	}
-	args = append(args, "-filter_complex_script", script,
-		"-map", "["+g.AOut+"]", "-f", "null", "-")
+	args = append(args, media.FilterScriptArgs(ffmpeg, script)...)
+	args = append(args, "-map", "["+g.AOut+"]", "-f", "null", "-")
 	cmd := exec.CommandContext(ctx, ffmpeg, append([]string{"-y", "-v", "info"}, args...)...)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
